@@ -17,9 +17,9 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@percy/cli": "^1.31.2",
-    "@percy/playwright": "^1.0.9",
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^24.7.0"
+    "@percy/cli": "^1.33.2",
+    "@percy/playwright": "^1.1.2",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5"
   }
 }
