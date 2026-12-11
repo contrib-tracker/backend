@@ -16,7 +16,7 @@ Do these once, in Coolify, on the server that will run the site.
 1. **Resource.** New resource → Docker Compose, from this repository, branch `main`, compose file `/docker-compose.yml`. Turn **off** automatic deployment on push: CI deploys after the tests, and Coolify's own webhook would deploy untested code a second time.
 2. **Image access.** The repository is public, so the package should be too. Check that after the first push from `main` (the package's settings on GitHub). If it is private, add a GHCR login with a `read:packages` token under the server's **Registries** tab and run its check.
 3. **Variables.** Set them in the resource's environment variables; `.env.example` explains each.
-   - `HASH_SALT`: the Upsun project entropy (`PLATFORM_PROJECT_ENTROPY`), not a new value, so sessions and one-time links keep working.
+   - `HASH_SALT`: a new random value. Sessions and one-time login links from Upsun stop working at cutover, so everyone signs in again.
    - `DB_PASSWORD`, `DB_ROOT_PASSWORD`: new random values.
    - `TRUSTED_HOST_PATTERNS`: for example `^contrib\.axelerant\.com$`, plus the Coolify test domain while it is in use. The health check sends the domain as its `Host`, so a pattern that does not match it keeps the container unhealthy.
    - `DRUSH_OPTIONS_URI`, `SENTRY_DSN`, `SLACK_WEBHOOK_URL`: from the Upsun environment's variables.
