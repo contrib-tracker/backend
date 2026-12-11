@@ -1,9 +1,9 @@
 # Deployed by Coolify; see docs/hosting.md. Coolify drops comments when it
 # re-serialises this file, so nothing here is visible on the server.
 #
-# Configured in Coolify rather than here: the web domain (port 80), the post-
-# deployment command (drush -y deploy, in web), the */20 cron scheduled task
-# (drush core:cron, in web) and the volume and database backups.
+# Configured in Coolify rather than here: the web domain (port 80), the */20
+# cron scheduled task (drush core:cron, in web) and the volume and database
+# backups. The image's entrypoint runs drush deploy on every start.
 
 services:
   web:
@@ -29,6 +29,7 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - PHP_MEMORY_LIMIT=${PHP_MEMORY_LIMIT:-512M}
+      - AUTO_DEPLOY=${AUTO_DEPLOY:-true}
       - BASIC_AUTH_USER=${BASIC_AUTH_USER:-}
       - BASIC_AUTH_PASSWORD=${BASIC_AUTH_PASSWORD:-}
       - NOINDEX_SNIPPET=${NOINDEX_SNIPPET:-/etc/frankenphp/noindex/disabled.caddy}
