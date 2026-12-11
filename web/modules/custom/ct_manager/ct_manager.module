@@ -18,21 +18,23 @@ use Drupal\ct_manager\ContributionProcessQueueItem;
  * Implements hook_cron().
  */
 function ct_manager_cron() {
-
   $queue = \Drupal::queue('ct_manager_process_users');
-  $pluginMgr = \Drupal::service('plugin.manager.contribution_plugin_manager');
-  $plugins = $pluginMgr->getDefinitions();
+  $logger = \Drupal::logger('ct_manager');
 
-  // Process users for each plugin implementation.
-  foreach ($plugins as $plugin) {
-    \Drupal::logger('ct_manager')->notice('Processing plugin @plugin', ['@plugin' => $plugin['id']]);
-    $plugin_instance = $pluginMgr->createInstance($plugin['id']);
-    $users = $plugin_instance->getUsers();
-
-    array_walk($users, function ($user) use ($queue, $plugin) {
-      $userObj = new ContributionProcessQueueItem($plugin['id'], $user);
-      $queue->createItem($userObj);
-    });
+  // Each run queues every user of every source. Wait until the previous run's
+  // items are processed, or the queue grows faster than it drains.
+  $pending = $queue->numberOfItems();
+  if ($pending > 0) {
+    $logger->notice('Not queueing users: @count items are still waiting.', ['@count' => $pending]);
+    return;
   }
 
+  $pluginMgr = \Drupal::service('plugin.manager.contribution_plugin_manager');
+  foreach ($pluginMgr->getDefinitions() as $plugin) {
+    $logger->notice('Processing plugin @plugin', ['@plugin' => $plugin['id']]);
+    $plugin_instance = $pluginMgr->createInstance($plugin['id']);
+    foreach ($plugin_instance->getUsers() as $user) {
+      $queue->createItem(new ContributionProcessQueueItem($plugin['id'], (int) $user->id()));
+    }
+  }
 }

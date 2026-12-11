@@ -4,46 +4,31 @@ declare(strict_types=1);
 
 namespace Drupal\ct_manager;
 
-use Drupal\user\Entity\User;
-
 /**
- * Creates a value object with user and plugin id.
+ * A queued request to fetch one user's contributions from one source.
+ *
+ * It holds the user's id rather than the user, so that the queue stores a
+ * few bytes per item and the worker sees the user as it is when it runs.
  */
 class ContributionProcessQueueItem {
 
-  /**
-   * Plugin ID.
-   *
-   * @var string
-   */
-  protected string $plugin_id;
+  public function __construct(
+    protected readonly string $pluginId,
+    protected readonly int $uid,
+  ) {}
 
   /**
-   * User to be processed.
-   *
-   * @var \Drupal\user\Entity\User
+   * Returns the id of the contribution source plugin.
    */
-  protected User $user;
-
-  /**
-   * User value object constructor.
-   *
-   * @param string $plugin_id
-   *   The plugin id.
-   * @param \Drupal\user\Entity\User $user
-   *   The user object.
-   */
-  public function __construct($plugin_id, User $user) {
-    $this->plugin_id = $plugin_id;
-    $this->user = $user;
-  }
-
   public function getPluginId(): string {
-    return $this->plugin_id;
+    return $this->pluginId;
   }
 
-  public function getUser(): User {
-    return $this->user;
+  /**
+   * Returns the id of the user whose contributions are fetched.
+   */
+  public function getUid(): int {
+    return $this->uid;
   }
 
 }

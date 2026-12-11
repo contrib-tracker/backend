@@ -98,7 +98,7 @@ class ContributionTrackerStorage {
    */
   public function getNodeForIssue(string $issueLink): ?Node {
     $issues = $this->entityTypeManager->getStorage('node')->getQuery()
-      ->accessCheck(TRUE)
+      ->accessCheck(FALSE)
       ->condition('type', 'issue')
       ->condition('field_issue_link', $issueLink)
       ->execute();
@@ -111,7 +111,7 @@ class ContributionTrackerStorage {
    */
   public function getNodeForCodeContribution(string $commentLink): ?Node {
     $nodes = $this->entityTypeManager->getStorage('node')->getQuery()
-      ->accessCheck(TRUE)
+      ->accessCheck(FALSE)
       ->condition('type', 'code_contribution')
       ->condition('field_code_contrib_link', $commentLink)
       ->execute();
@@ -143,7 +143,7 @@ class ContributionTrackerStorage {
    */
   protected function getOrCreateTerm(string $termName, string $vocabulary): Term {
     $terms = $this->entityTypeManager->getStorage('taxonomy_term')->getQuery()
-      ->accessCheck(TRUE)
+      ->accessCheck(FALSE)
       ->condition('name', $termName)
       ->condition('vid', $vocabulary)
       ->execute();

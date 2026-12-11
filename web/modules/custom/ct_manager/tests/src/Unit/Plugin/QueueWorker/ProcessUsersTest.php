@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\ct_manager\Unit\Plugin\QueueWorker;
 
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\ct_manager\ContributionProcessQueueItem;
 use Drupal\ct_manager\ContributionSourceInterface;
@@ -25,6 +28,11 @@ use PHPUnit\Framework\TestCase;
  * @coversDefaultClass \Drupal\ct_manager\Plugin\QueueWorker\ProcessUsers
  */
 class ProcessUsersTest extends TestCase {
+
+  /**
+   * The time the worker believes it is: 2024-06-01 12:00:00 UTC.
+   */
+  private const NOW = 1717243200;
 
   /**
    * The storage the worker saves into.
@@ -57,23 +65,37 @@ class ProcessUsersTest extends TestCase {
     $source->method('isUserValid')->willReturn(TRUE);
     $source->method('getUserIssues')->willReturn($issues);
     $source->method('getUserCodeContributions')->willReturn($contributions);
+    $this->worker($source)->processItem(new ContributionProcessQueueItem('test_source', 42));
+  }
 
+  /**
+   * Builds the worker around the given source, with user 42 as the only user.
+   */
+  private function worker(ContributionSourceInterface $source, ?LoggerChannelInterface $logger = NULL): ProcessUsers {
     $pluginManager = $this->createMock(ContributionSourcePluginManager::class);
     $pluginManager->method('createInstance')->with('test_source')->willReturn($source);
 
     $user = $this->createMock(User::class);
     $user->method('getAccountName')->willReturn('contributor');
+    $userStorage = $this->createMock(EntityStorageInterface::class);
+    $userStorage->method('load')->willReturnMap([[42, $user]]);
+    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager->method('getStorage')->with('user')->willReturn($userStorage);
 
-    $worker = new ProcessUsers(
+    $time = $this->createMock(TimeInterface::class);
+    $time->method('getCurrentTime')->willReturn(self::NOW);
+
+    return new ProcessUsers(
       [],
       'ct_manager_process_users',
       [],
       $pluginManager,
       $this->storage,
-      $this->createMock(LoggerChannelInterface::class),
+      $logger ?? $this->createMock(LoggerChannelInterface::class),
       $this->notifier,
+      $entityTypeManager,
+      $time,
     );
-    $worker->processItem(new ContributionProcessQueueItem('test_source', $user));
   }
 
   /**
@@ -148,6 +170,53 @@ class ProcessUsersTest extends TestCase {
       ->with($new);
 
     $this->process([], [$new, $stored, $older]);
+  }
+
+  /**
+   * Only a contribution made within the last hour is announced.
+   *
+   * @covers ::processItem
+   */
+  public function testAnnouncesOnlyRecentCodeContributions(): void {
+    $recent = new CodeContribution('Recent', 'https://example.com/c/2', (new \DateTimeImmutable())->setTimestamp(self::NOW - 600));
+    $old = new CodeContribution('Old', 'https://example.com/c/1', (new \DateTimeImmutable())->setTimestamp(self::NOW - 7200));
+    $this->storage->method('getOrCreateIssueNode')->willReturn($this->createMock(Node::class));
+    $this->storage->method('getNodeForCodeContribution')->willReturn(NULL);
+
+    $source = $this->createMock(ContributionSourceInterface::class);
+    $source->method('isUserValid')->willReturn(TRUE);
+    $source->method('getUserIssues')->willReturn([]);
+    $source->method('getUserCodeContributions')->willReturn([$recent, $old]);
+    $source->expects($this->once())->method('getNotificationMessage')->with($recent)->willReturn('message');
+    $this->notifier->expects($this->once())->method('send')->with('message');
+
+    $this->worker($source)->processItem(new ContributionProcessQueueItem('test_source', 42));
+  }
+
+  /**
+   * A user deleted after being queued is skipped without asking the source.
+   *
+   * @covers ::processItem
+   */
+  public function testSkipsAUserThatNoLongerExists(): void {
+    $source = $this->createMock(ContributionSourceInterface::class);
+    $source->expects($this->never())->method('isUserValid');
+
+    $this->worker($source)->processItem(new ContributionProcessQueueItem('test_source', 99));
+  }
+
+  /**
+   * A failing source is logged and does not leave its item in the queue.
+   *
+   * @covers ::processItem
+   */
+  public function testLogsAFailureInsteadOfThrowing(): void {
+    $source = $this->createMock(ContributionSourceInterface::class);
+    $source->method('isUserValid')->willThrowException(new \RuntimeException('The platform is down'));
+    $logger = $this->createMock(LoggerChannelInterface::class);
+    $logger->expects($this->once())->method('error');
+
+    $this->worker($source, $logger)->processItem(new ContributionProcessQueueItem('test_source', 42));
   }
 
 }
