@@ -11,7 +11,7 @@ use weitzman\DrupalTestTraits\AddPsr4;
 $root = $finder->getDrupalRoot();
 
 // Register more namespaces, as needed.
-foreach (['ct_github', 'ct_manager'] as $module) {
+foreach (['ct_drupal', 'ct_github', 'ct_manager'] as $module) {
   $class_loader->addPsr4("Drupal\\$module\\", "$root/modules/custom/$module/src");
   $class_loader->addPsr4("Drupal\\Tests\\$module\\", "$root/modules/custom/$module/tests/src");
 }

@@ -6,6 +6,7 @@ namespace Drupal\ct_drupal\Plugin\ContributionSource;
 
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Plugin\PluginBase;
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
@@ -157,6 +158,10 @@ class DrupalContribution extends PluginBase implements ContributionSourceInterfa
   public function getUserCodeContributions(User $user) {
     $do_username = $user->field_do_username[0]->getValue()['value'];
     $userInformation = $this->doUserInfoRetriever->getUserInformation($do_username);
+    if (!isset($userInformation->uid)) {
+      // Drupal.org could not be reached, or no longer knows the user.
+      return [];
+    }
 
     $retriever = $this->doRetriever;
 
@@ -222,23 +227,19 @@ class DrupalContribution extends PluginBase implements ContributionSourceInterfa
    * Get message for notification.
    */
   public function getNotificationMessage(CodeContribution $contribution, User $user): string {
-    $commentBody = $contribution->getDescription() ?: '';
-    $commentBody = (strlen($commentBody) > 80) ? (substr($commentBody, 0, 77) . '...') : '';
     $issue = $contribution->getIssue();
     $msg = sprintf('<a href="%s">%s</a>', $contribution->getAccountUrl(), $user->getDisplayName());
     $msg .= sprintf(' posted a comment on <a href="%s">%s</a>', $contribution->getUrl(), $issue->getTitle());
-    $msg .= sprintf(' in project <a href="%s">%s</a>.', $contribution->getProjectUrl(), $contribution->getProject());
-    $msg .= "\n";
-    // Get patch file count.
+    $msg .= sprintf(' in project <a href="%s">%s</a>', $contribution->getProjectUrl(), $contribution->getProject());
     if ($contribution->getFilesCount() > 0) {
       $msg .= sprintf(' with %d files (%d patch(es))', $contribution->getFilesCount(), $contribution->getPatchCount());
     }
-    // Get issue status.
     if ($contribution->getStatus()) {
       $msg .= sprintf(' and changed the status to %s', $contribution->getStatus());
     }
-
-    $msg .= $commentBody;
+    $msg .= ".\n";
+    // The description is HTML from drupal.org. Quote the start of its text.
+    $msg .= Unicode::truncate(trim(strip_tags($contribution->getDescription())), 80, TRUE, TRUE);
 
     return $msg;
   }
