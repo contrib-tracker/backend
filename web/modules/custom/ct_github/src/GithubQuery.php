@@ -54,16 +54,16 @@ class GithubQuery {
   /**
    * GraphQL query to get contributions associated with a user.
    *
-   * @param string $username
-   *   The Github username.
+   * The username is passed separately, as the $login variable, and never
+   * written into the query: users choose their own GitHub username.
    *
    * @return string
    *   Github Graphql query object
    */
-  public function getQuery(string $username): string {
-    $query = <<<QUERY
-                  query{
-                    user(login: "$username"){
+  public function getQuery(): string {
+    $query = <<<'QUERY'
+                  query($login: String!) {
+                    user(login: $login) {
                       issues(first: 100, orderBy: {field: CREATED_AT, direction: DESC}) {
                         nodes {
                           url
@@ -138,8 +138,7 @@ class GithubQuery {
     if ($this->client === NULL) {
       return NULL;
     }
-    $query = $this->getQuery($username);
-    return $this->client->api('graphql')->execute($query);
+    return $this->client->api('graphql')->execute($this->getQuery(), ['login' => $username]);
   }
 
 }

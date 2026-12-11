@@ -11,8 +11,10 @@ use weitzman\DrupalTestTraits\AddPsr4;
 $root = $finder->getDrupalRoot();
 
 // Register more namespaces, as needed.
-$class_loader->addPsr4('Drupal\ct_manager\\', "$root/modules/custom/ct_manager/src");
-$class_loader->addPsr4('Drupal\Tests\ct_manager\\', "$root/modules/custom/ct_manager/tests/src");
+foreach (['ct_github', 'ct_manager'] as $module) {
+  $class_loader->addPsr4("Drupal\\$module\\", "$root/modules/custom/$module/src");
+  $class_loader->addPsr4("Drupal\\Tests\\$module\\", "$root/modules/custom/$module/tests/src");
+}
 
 // Core modules whose entity classes the unit tests mock.
 $class_loader->addPsr4('Drupal\node\\', "$root/core/modules/node/src");
