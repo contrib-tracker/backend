@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\ct_manager\Plugin\QueueWorker;
 
+use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Queue\QueueWorkerBase;
@@ -11,6 +13,7 @@ use Drupal\ct_manager\ContributionSourcePluginManager;
 use Drupal\ct_manager\ContributionTrackerStorage;
 use Drupal\ct_manager\Data\Issue;
 use Drupal\ct_manager\Notification\SlackNotifier;
+use Drupal\user\Entity\User;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -53,15 +56,31 @@ class ProcessUsers extends QueueWorkerBase implements ContainerFactoryPluginInte
   protected $slackNotifier;
 
   /**
+   * Entity type manager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
+
+  /**
+   * Time service.
+   *
+   * @var \Drupal\Component\Datetime\TimeInterface
+   */
+  protected $time;
+
+  /**
    * {@inheritdoc}
    */
-  public function __construct(array $configuration, $pluginId, $pluginDefinition, ContributionSourcePluginManager $pluginManager, ContributionTrackerStorage $contribStorage, LoggerChannelInterface $logger, SlackNotifier $slackNotifier) {
+  public function __construct(array $configuration, $pluginId, $pluginDefinition, ContributionSourcePluginManager $pluginManager, ContributionTrackerStorage $contribStorage, LoggerChannelInterface $logger, SlackNotifier $slackNotifier, EntityTypeManagerInterface $entityTypeManager, TimeInterface $time) {
     parent::__construct($configuration, $pluginId, $pluginDefinition);
 
     $this->pluginManager = $pluginManager;
     $this->contribStorage = $contribStorage;
     $this->logger = $logger;
     $this->slackNotifier = $slackNotifier;
+    $this->entityTypeManager = $entityTypeManager;
+    $this->time = $time;
   }
 
   /**
@@ -75,18 +94,46 @@ class ProcessUsers extends QueueWorkerBase implements ContainerFactoryPluginInte
       $container->get('plugin.manager.contribution_plugin_manager'),
       $container->get('ct_manager.contribution_storage'),
       $container->get('logger.channel.ct_manager'),
-      $container->get('ct_manager.slack_notifier')
+      $container->get('ct_manager.slack_notifier'),
+      $container->get('entity_type.manager'),
+      $container->get('datetime.time')
     );
   }
 
   /**
    * Collects user contribution and stores it.
+   *
+   * A failure is logged and the item is dropped, not left in the queue: cron
+   * queues every user again once the queue is empty, so the user is retried
+   * then, and an item that fails every time cannot hold the queue up.
    */
   public function processItem($data) {
     /** @var \Drupal\ct_manager\ContributionProcessQueueItem $data */
     $plugin_id = $data->getPluginId();
-    $user = $data->getUser();
+    /** @var \Drupal\user\Entity\User|null $user */
+    $user = $this->entityTypeManager->getStorage('user')->load($data->getUid());
+    if (!$user) {
+      // The account was deleted after it was queued.
+      return;
+    }
 
+    try {
+      $this->saveContributions($plugin_id, $user);
+    }
+    catch (\Throwable $e) {
+      $this->logger->error('Could not save @plugin contributions for @user: @message', [
+        '@plugin' => $plugin_id,
+        '@user' => $user->getAccountName(),
+        '@message' => $e->getMessage(),
+        'exception' => $e,
+      ]);
+    }
+  }
+
+  /**
+   * Fetches one user's contributions from one source and saves the new ones.
+   */
+  protected function saveContributions(string $plugin_id, User $user): void {
     /** @var \Drupal\ct_manager\ContributionSourceInterface $plugin_instance */
     $plugin_instance = $this->pluginManager->createInstance($plugin_id);
     if (!($plugin_instance->isUserValid($user))) {
@@ -120,7 +167,7 @@ class ProcessUsers extends QueueWorkerBase implements ContainerFactoryPluginInte
       $issue = $comment->getIssue() ?: new Issue("(no issue)", "https://contrib.axelerant.com");
       $issueNode = $this->contribStorage->getOrCreateIssueNode($issue);
       $this->contribStorage->saveCodeContribution($comment, $issueNode, $user);
-      if ($comment->getDate()->getTimestamp() >= time() - 3600) {
+      if ($comment->getDate()->getTimestamp() >= $this->time->getCurrentTime() - 3600) {
         $notificationMessage = $plugin_instance->getNotificationMessage($comment, $user);
         $this->slackNotifier->send($notificationMessage);
       }
