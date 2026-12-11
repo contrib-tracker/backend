@@ -155,14 +155,3 @@ hooks:
       php ./drush/platformsh_generate_drush_yml.php
       cd web
       drush -y deploy
-
-# The configuration of scheduled execution.
-crons:
-    drupal:
-        spec: '*/20 * * * *'
-        commands:
-            start: |
-              # only run for the production environment, aka main branch
-              if [ "$PLATFORM_ENVIRONMENT_TYPE" = "production" ]; then
-                cd web ; drush core-cron
-              fi
