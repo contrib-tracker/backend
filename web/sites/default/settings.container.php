@@ -64,6 +64,13 @@ if (getenv('GITHUB_AUTH_TOKEN')) {
   $config['ct_github.settings']['github_auth_token'] = getenv('GITHUB_AUTH_TOKEN');
 }
 
+// Google sign-in, restricted to axelerant.com accounts in the exported config.
+// Without the client credentials nobody can log in with Google.
+if (getenv('GOOGLE_CLIENT_ID')) {
+  $config['social_auth_google.settings']['client_id'] = getenv('GOOGLE_CLIENT_ID');
+  $config['social_auth_google.settings']['client_secret'] = getenv('GOOGLE_CLIENT_SECRET');
+}
+
 if (getenv('REDIS_HOST') && !InstallerKernel::installationAttempted() && extension_loaded('redis') && class_exists('Drupal\redis\ClientFactory')) {
   // Set Redis as the default backend for any cache bin not otherwise specified.
   $settings['cache']['default'] = 'cache.backend.redis';

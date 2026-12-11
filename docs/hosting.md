@@ -21,6 +21,7 @@ Do these once, in Coolify, on the server that will run the site.
    - `TRUSTED_HOST_PATTERNS`: for example `^contrib\.axelerant\.com$`, plus the Coolify test domain while it is in use. The health check sends the domain as its `Host`, so a pattern that does not match it keeps the container unhealthy.
    - `DRUSH_OPTIONS_URI`, `SENTRY_DSN`, `SLACK_WEBHOOK_URL`: from the Upsun environment's variables.
    - `GITHUB_AUTH_TOKEN`: the GitHub token Upsun sets as `ct_github.settings`' `github_auth_token`. Without it no code contributions are fetched.
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: the Google OAuth client Upsun sets on `social_auth_google.settings`. Without them nobody can log in with Google. The client's authorised redirect URIs must include `https://<domain>/user/login/google/callback` for the Coolify domain.
    - Any other `drupalconfig:` or `drupalsettings:` variable on Upsun needs an equivalent before cutover; `settings.container.php` maps only the ones above.
 4. **Domain.** Give the `web` service its domain, on port 80. Without a domain Coolify writes no proxy labels and the site answers `503 no available server`.
 5. **Post-deployment command.** `drush -y deploy`, in the `web` container.
