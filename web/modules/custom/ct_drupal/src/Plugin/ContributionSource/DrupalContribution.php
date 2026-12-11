@@ -166,6 +166,7 @@ class DrupalContribution extends PluginBase implements ContributionSourceInterfa
     $retriever = $this->doRetriever;
 
     $codeContribution = [];
+    $movedCount = 0;
     foreach ($retriever->getCommentsByAuthor($userInformation->uid) as $comment) {
       // If we have stored this comment, we have stored everything after it.
       if ($this->contributionStorage->getNodeForCodeContribution($comment->url)) {
@@ -174,6 +175,13 @@ class DrupalContribution extends PluginBase implements ContributionSourceInterfa
       }
 
       $issueNode = $retriever->getDrupalOrgNode($comment->node->id, $this->timeService->getRequestTime() + 1800);
+      if (isset($issueNode->new_url)) {
+        // The issue has moved to git.drupalcode.org. Drupal.org answers with
+        // its new address and nothing else, so there is no title, project or
+        // status to save the comment with.
+        $movedCount++;
+        continue;
+      }
       $issueData = $issueNode->getData();
       if (!isset($issueData->type) || $issueData->type != 'project_issue') {
         // This is not an issue. Skip it.
@@ -212,6 +220,13 @@ class DrupalContribution extends PluginBase implements ContributionSourceInterfa
         ->setStatus($commentDetails->getIssueStatus());
       $codeContribution[] = $commit;
     }
+    if ($movedCount > 0) {
+      $this->logger->notice('Left out @count comments by @user on issues that have moved to git.drupalcode.org.', [
+        '@count' => $movedCount,
+        '@user' => $do_username,
+      ]);
+    }
+
     // Contribution Storage in ct_manager expects this array to be sorted
     // in descending order.
     $codeContribution = array_values($codeContribution);
