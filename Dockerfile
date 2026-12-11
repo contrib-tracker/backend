@@ -2,9 +2,7 @@
 # See docs/hosting.md.
 
 # The ct theme has no build, only runtime dependencies (select2).
-# The packages are plain JavaScript, so this stage runs natively on the build
-# host even when the image is built for another platform.
-FROM --platform=$BUILDPLATFORM node:26-trixie-slim AS theme
+FROM node:26-trixie-slim AS theme
 WORKDIR /theme
 COPY web/themes/custom/ct/package.json web/themes/custom/ct/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
