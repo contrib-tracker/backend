@@ -1,6 +1,6 @@
 # Hosting on Coolify
 
-The site is moving from Upsun (Platform.sh) to a self-hosted [Coolify](https://coolify.io/) 4.5. Until the cutover both run: Upsun stays production, and its configuration stays in place.
+Production runs on a self-hosted [Coolify](https://coolify.io/) 4.5; `contrib.axelerant.com` moved there from Upsun (Platform.sh) on 2026-12-11. CI no longer deploys to Upsun, and the Upsun project stays up for a few days as a fallback before it and its configuration are removed.
 
 ## How it fits together
 
