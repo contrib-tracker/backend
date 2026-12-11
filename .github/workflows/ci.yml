@@ -1,11 +1,22 @@
 name: CI
+# Changes that only touch docs or beads skip CI: nothing they change is
+# tested, built into the image or deployed. Tag pushes ignore path filters
+# and always run.
 on:
   push:
     branches:
       - main
     tags:
       - "*"
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".beads/**"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".beads/**"
 
 concurrency:
   group: ${{ github.ref }}
