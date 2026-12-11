@@ -94,11 +94,12 @@ class ProcessUsers extends QueueWorkerBase implements ContainerFactoryPluginInte
       return;
     }
 
-    $issues = $plugin_instance->getUserIssues($user);
-    $comments = $plugin_instance->getUserCodeContributions($user);
-    if (!$issues) {
-      return;
-    }
+    // A source may have issues, code contributions, both or neither, and may
+    // return NULL instead of an empty list. Neither list decides whether the
+    // other is saved.
+    $issues = $plugin_instance->getUserIssues($user) ?? [];
+    $comments = $plugin_instance->getUserCodeContributions($user) ?? [];
+
     $this->logger->notice('Saving @plugin issues for @user', ['@plugin' => $plugin_id, '@user' => $user->getAccountName()]);
     /** @var \Drupal\ct_manager\Data\Issue $issue */
     foreach ($issues as $issue) {
