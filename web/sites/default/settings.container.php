@@ -23,8 +23,8 @@ if (getenv('DB_HOST')) {
   ];
 }
 
-// Carried over from Platform.sh's project entropy, so sessions and one-time
-// login links survive the move. Never generate a new one per deploy.
+// Set once per site. Changing it ends every session and invalidates one-time
+// login links, so never generate a new one per deploy.
 if (getenv('HASH_SALT')) {
   $settings['hash_salt'] = getenv('HASH_SALT');
 }
