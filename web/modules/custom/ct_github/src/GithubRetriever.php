@@ -16,13 +16,6 @@ use Drupal\ct_manager\Data\Issue;
 class GithubRetriever {
 
   /**
-   * User Entity Storage.
-   *
-   * @var array
-   */
-  protected $userContributions;
-
-  /**
    * Github query.
    *
    * @var \Drupal\ct_github\GithubQuery
@@ -50,43 +43,69 @@ class GithubRetriever {
   }
 
   /**
-   * Returns user's contribution.
+   * Returns what GitHub knows about the user's activity.
+   *
+   * @return array
+   *   The "user" object of the response, with issues, pullRequests and
+   *   issueComments. Empty when there is no token or no such user.
    */
-  protected function getUserContributions($username) {
-    if (isset($this->userContributions[$username])) {
-      return $this->userContributions[$username];
-    }
-    $this->userContributions[$username] = $this->query->getUserContributions($this->username);
-    return $this->userContributions[$username];
+  protected function getUserContributions(): array {
+    $response = $this->query->getUserContributions($this->username);
+    return $response['data']['user'] ?? [];
+  }
+
+  /**
+   * Returns the nodes of one connection in the response.
+   *
+   * GitHub returns NULL in place of a node the token may not read, such as
+   * one in an organisation that enforces single sign-on. Those are left out.
+   */
+  protected function nodes(?array $connection): array {
+    return array_values(array_filter($connection['nodes'] ?? []));
   }
 
   /**
    * Get issues for user.
+   *
+   * @return \Drupal\ct_manager\Data\Issue[]
+   *   The issues the user opened, newest first.
    */
-  public function getIssues() {
-    $userContributions = $this->getUserContributions($this->username);
-    if (!$userContributions) {
-      return NULL;
+  public function getIssues(): array {
+    return array_map(
+      fn (array $issue) => new Issue($issue['title'], $issue['url']),
+      $this->nodes($this->getUserContributions()['issues'] ?? NULL),
+    );
+  }
+
+  /**
+   * Whether the user wrote the given commit.
+   *
+   * A pull request also lists commits by other people: merges from the base
+   * branch, and commits from co-contributors. When the commit's author has no
+   * GitHub account linked, fall back to whether the author also committed it.
+   */
+  protected function isAuthoredByUser(array $commit): bool {
+    $login = $commit['author']['user']['login'] ?? NULL;
+    if ($login === NULL) {
+      return (bool) ($commit['authoredByCommitter'] ?? FALSE);
     }
-    $issues = array_map(function ($issue) {
-       return new Issue($issue['title'], $issue['url']);
-    }, $userContributions['data']['user']['issues']['nodes']);
-    return $issues;
+    return strcasecmp($login, $this->username) === 0;
   }
 
   /**
    * Get PR commits and issue comments for user.
+   *
+   * @return \Drupal\ct_manager\Data\CodeContribution[]
+   *   The user's commits in their pull requests and their comments, newest
+   *   first.
    */
-  public function getCodeContributions() {
-    $userContributions = $this->getUserContributions($this->username);
-    if (!$userContributions) {
-      return NULL;
-    }
+  public function getCodeContributions(): array {
+    $userContributions = $this->getUserContributions();
     $codeContribution = [];
     // Get all commits associated with the user and set the title accodingly.
-    foreach ($userContributions['data']['user']['pullRequests']['nodes'] as $data) {
-      foreach ($data['commits']['nodes'] as $node) {
-        if ($node['commit']['authoredByCommitter']) {
+    foreach ($this->nodes($userContributions['pullRequests'] ?? NULL) as $data) {
+      foreach ($this->nodes($data['commits']) as $node) {
+        if ($this->isAuthoredByUser($node['commit'])) {
           $message = explode("\n", $node['commit']['message']);
           $title = reset($message);
           $url = $node['commit']['url'];
@@ -95,7 +114,7 @@ class GithubRetriever {
             ->setAccountUrl('https://www.github.com/' . $this->username)
             ->setDescription($node['commit']['message'])
             ->setProject($node['commit']['repository']['name'])
-            ->setProjectUrl('https://github.com/' . $this->username . '/' . $node['commit']['repository']['name'])
+            ->setProjectUrl($node['commit']['repository']['url'])
             ->setIssue(new Issue($data['title'], $data['url']))
             ->setPatchCount(1);
           $codeContribution[$url] = $commit;
@@ -104,14 +123,14 @@ class GithubRetriever {
     }
 
     // Get all comments from PRs and issues associated with the user.
-    foreach ($userContributions['data']['user']['issueComments']['nodes'] as $node) {
+    foreach ($this->nodes($userContributions['issueComments'] ?? NULL) as $node) {
       $title = 'Comment on ' . $node['issue']['title'];
       $url = $node['url'];
       $date = new \DateTimeImmutable($node['createdAt']);
       $comment = (new CodeContribution($title, $url, $date))
         ->setAccountUrl('https://www.github.com/' . $this->username)
         ->setProject($node['issue']['repository']['name'])
-        ->setProjectUrl('https://github.com/' . $this->username . '/' . $node['issue']['repository']['name'])
+        ->setProjectUrl($node['issue']['repository']['url'])
         ->setIssue(new Issue($node['issue']['title'], $node['issue']['url']));
       $codeContribution[$url] = $comment;
     }

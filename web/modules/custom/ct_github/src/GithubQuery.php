@@ -33,6 +33,13 @@ class GithubQuery {
   protected $cache;
 
   /**
+   * The most recent response from GitHub, keyed by the username it is for.
+   *
+   * @var array
+   */
+  protected array $lastResponse = [];
+
+  /**
    * Set authentication token to access GitHub API.
    *
    * @param \Drupal\Core\Config\ConfigFactory $config_factory
@@ -42,13 +49,22 @@ class GithubQuery {
    */
   public function __construct(ConfigFactory $config_factory, CacheBackendInterface $cacheBackend) {
     $config = $config_factory->get('ct_github.settings');
-    $token = $config->get('github_auth_token');
+    $token = (string) $config->get('github_auth_token');
     $this->client = NULL;
     if (strlen($token) >= 40) {
       $this->client = new Client();
       $this->client->authenticate(tokenOrLogin: $token, authMethod: AuthMethod::ACCESS_TOKEN);
     }
     $this->cache = $cacheBackend;
+  }
+
+  /**
+   * Whether a usable GitHub token is configured.
+   *
+   * Without one nothing can be fetched from GitHub.
+   */
+  public function hasToken(): bool {
+    return $this->client !== NULL;
   }
 
   /**
@@ -79,10 +95,16 @@ class GithubQuery {
                               commit {
                                 repository {
                                   name
+                                  url
                                 }
                                 url
                                 committedDate
                                 authoredByCommitter
+                                author {
+                                  user {
+                                    login
+                                  }
+                                }
                                 message
                               }
                             }
@@ -99,6 +121,7 @@ class GithubQuery {
                             title
                             repository {
                               name
+                              url
                             }
                           }
                         }
@@ -138,7 +161,15 @@ class GithubQuery {
     if ($this->client === NULL) {
       return NULL;
     }
-    return $this->client->api('graphql')->execute($this->getQuery(), ['login' => $username]);
+    // Checking that a user is valid and fetching their contributions are the
+    // same request, made one after the other. Keep the last response so the
+    // second one costs nothing.
+    if (!isset($this->lastResponse[$username])) {
+      $this->lastResponse = [
+        $username => $this->client->api('graphql')->execute($this->getQuery(), ['login' => $username]),
+      ];
+    }
+    return $this->lastResponse[$username];
   }
 
 }

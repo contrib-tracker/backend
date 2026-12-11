@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Drupal\ct_github\Plugin\ContributionSource;
 
 use Drupal\Component\Plugin\PluginBase;
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\ct_github\GithubQuery;
@@ -45,13 +44,9 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    * @var \Drupal\ct_github\GithubQuery
    */
   protected GithubQuery $query;
-  /**
-   * GitHub Token Validity.
-   */
-  protected bool $tokenValid;
 
   /**
-   * Constructs a Drupal\rest\Plugin\ResourceBase object.
+   * Constructs the GitHub contribution source.
    *
    * @param array $configuration
    *   A configuration array containing information about the plugin instance.
@@ -63,19 +58,11 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    *   The injected entity type manager service.
    * @param \Drupal\ct_github\GithubQuery $query
    *   The injected github query service.
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $configFactory
-   *   The injected config factory service.
    */
-  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entityTypeManager, GithubQuery $query, ConfigFactoryInterface $configFactory) {
+  public function __construct(array $configuration, $plugin_id, $plugin_definition, EntityTypeManagerInterface $entityTypeManager, GithubQuery $query) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->entityTypeManager = $entityTypeManager;
     $this->query = $query;
-    $this->configFactory = $configFactory;
-    /**
-     * Check Github token availability and execute
-     */
-    $token = $this->configFactory->get('ct_github.settings')->get('github_auth_token');
-    $this->tokenValid = (strlen($token) >= 40);
   }
 
   /**
@@ -87,8 +74,7 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
       $plugin_id,
       $plugin_definition,
       $container->get('entity_type.manager'),
-      $container->get('ct_github.query'),
-      $container->get('config.factory')
+      $container->get('ct_github.query')
     );
   }
 
@@ -98,7 +84,7 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
   public function getUsers() {
     // Return nothing because we can't do anything with any users if we
     // don't have a valid token.
-    if (!$this->tokenValid) {
+    if (!$this->query->hasToken()) {
       return [];
     }
     $uids = $this->entityTypeManager->getStorage('user')->getQuery()
@@ -114,7 +100,7 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    * {@inheritdoc}
    */
   public function isUserValid(User $user): bool {
-    if (!$this->tokenValid) {
+    if (!$this->query->hasToken()) {
       return FALSE;
     }
     $username = $user->field_github_username[0]->getValue()['value'];
@@ -125,9 +111,6 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    * Returns a user retriever object.
    */
   protected function getOrCreateRetriever(User $user): GithubRetriever {
-    if (!$this->tokenValid) {
-      return NULL;
-    }
     $username = $user->field_github_username[0]->getValue()['value'];
     if (isset($this->retriever[$username])) {
       return $this->retriever[$username];
@@ -140,7 +123,7 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    * {@inheritdoc}
    */
   public function getUserIssues(User $user) {
-    if (!$this->tokenValid) {
+    if (!$this->query->hasToken()) {
       return [];
     }
     return $this->getOrCreateRetriever($user)->getIssues();
@@ -150,7 +133,7 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    * {@inheritdoc}
    */
   public function getUserCodeContributions(User $user) {
-    if (!$this->tokenValid) {
+    if (!$this->query->hasToken()) {
       return [];
     }
     return $this->getOrCreateRetriever($user)->getCodeContributions();
