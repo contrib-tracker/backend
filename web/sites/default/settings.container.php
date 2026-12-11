@@ -58,6 +58,12 @@ if (getenv('SLACK_WEBHOOK_URL')) {
   $config['slack.settings']['slack_webhook_url'] = getenv('SLACK_WEBHOOK_URL');
 }
 
+// The exported config holds a placeholder; without a real token ct_github
+// skips GitHub and no code contributions are fetched.
+if (getenv('GITHUB_AUTH_TOKEN')) {
+  $config['ct_github.settings']['github_auth_token'] = getenv('GITHUB_AUTH_TOKEN');
+}
+
 if (getenv('REDIS_HOST') && !InstallerKernel::installationAttempted() && extension_loaded('redis') && class_exists('Drupal\redis\ClientFactory')) {
   // Set Redis as the default backend for any cache bin not otherwise specified.
   $settings['cache']['default'] = 'cache.backend.redis';
