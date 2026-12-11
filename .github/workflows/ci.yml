@@ -241,6 +241,9 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v6
 
+      # The Coolify server is arm64; GitHub's runners are amd64.
+      - uses: docker/setup-qemu-action@v4
+
       - uses: docker/setup-buildx-action@v4
 
       - name: Log in to GHCR
@@ -264,6 +267,7 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
+          platforms: linux/amd64,linux/arm64
           push: ${{ env.PUSH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -280,21 +284,18 @@ jobs:
     permissions:
       packages: write
     steps:
-      - name: Delete untagged versions
-        uses: actions/delete-package-versions@v5
-        with:
-          package-name: backend
-          package-type: container
-          min-versions-to-keep: 0
-          delete-only-untagged-versions: 'true'
-
+      # A multi-arch image is a tagged index over untagged per-platform
+      # manifests, so a plain "delete untagged" would break every image. This
+      # action keeps the manifests a tagged image needs.
       # The rollback depth: sha- tags older than the last five builds go.
-      - name: Bound tagged version history
-        uses: actions/delete-package-versions@v5
+      - name: Prune old and untagged versions
+        uses: dataaxiom/ghcr-cleanup-action@v1
         with:
-          package-name: backend
-          package-type: container
-          min-versions-to-keep: 5
+          package: backend
+          token: ${{ secrets.GITHUB_TOKEN }}
+          delete-untagged: true
+          keep-n-tagged: 5
+          exclude-tags: latest
 
   deploy_coolify:
     environment:
