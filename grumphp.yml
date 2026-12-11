@@ -35,7 +35,6 @@ grumphp:
         - phpcs.xml
       ignore_patterns:
         - /\.github
-        - /\.gitlab
         - /\.ddev
         - /config
         - /drush
@@ -69,7 +68,6 @@ grumphp:
       configuration: phpstan.neon
       ignore_patterns:
         - .github
-        - .gitlab
         - .ddev
         - /config
         - /drush
