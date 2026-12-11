@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\ct_github\Plugin\ContributionSource;
 
 use Drupal\Component\Plugin\PluginBase;
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\ct_github\GithubQuery;
@@ -143,14 +144,13 @@ class GithubContribution extends PluginBase implements ContributionSourceInterfa
    * {@inheritdoc}
    */
   public function getNotificationMessage(CodeContribution $contribution, User $user): string {
-    $commentBody = $contribution->getDescription() ?: '';
-    $commentBody = (strlen($commentBody) > 80) ? (substr($commentBody, 0, 77) . '...') : '';
     $issue = $contribution->getIssue();
     $msg = sprintf('<a href="%s">%s</a>', $contribution->getAccountUrl(), $user->getDisplayName());
     $msg .= sprintf(' posted a comment on <a href="%s">%s</a>', $contribution->getUrl(), $issue->getTitle());
     $msg .= sprintf(' in project <a href="%s">%s</a>.', $contribution->getProjectUrl(), $contribution->getProject());
     $msg .= "\n";
-    $msg .= $commentBody;
+    // Quote the start of the commit message or comment.
+    $msg .= Unicode::truncate(trim($contribution->getDescription()), 80, TRUE, TRUE);
 
     return $msg;
   }
