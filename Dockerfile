@@ -18,6 +18,8 @@ COPY --from=theme /theme/node_modules /app/web/themes/custom/ct/node_modules
 
 COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/healthcheck.sh /usr/local/bin/healthcheck
+COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/site-entrypoint
+COPY --chmod=0755 docker/deploy.sh /usr/local/bin/site-deploy
 
 # Created here so that new named volumes inherit www-data ownership.
 RUN mkdir -p web/sites/default/files private \
@@ -28,7 +30,16 @@ RUN mkdir -p web/sites/default/files private \
 ARG APP_RELEASE=""
 ENV APP_RELEASE=${APP_RELEASE}
 
+# Set AUTO_DEPLOY=false to start without updating the site.
+ENV AUTO_DEPLOY=true \
+    DB_WAIT_SECONDS=120
+
 USER www-data
+
+# Our entrypoint updates the site (drush deploy), then hands over to the base
+# image's with the base image's command.
+ENTRYPOINT ["/usr/local/bin/site-entrypoint"]
+CMD ["--config", "/etc/frankenphp/Caddyfile", "--adapter", "caddyfile"]
 
 # Replaces the base image's TCP check with one that proves Drupal answers.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5m --start-interval=5s --retries=3 \
