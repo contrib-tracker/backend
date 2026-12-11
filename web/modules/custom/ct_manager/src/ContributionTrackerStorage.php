@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\ct_manager;
 
+use Drupal\Component\Utility\Unicode;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\ct_manager\Data\CodeContribution;
@@ -67,10 +68,7 @@ class ContributionTrackerStorage {
     if (empty($title)) {
       $title = 'Comment on ' . $issueNode->getTitle();
       if (!empty($commentBody)) {
-        $title = strip_tags($commentBody);
-        if (strlen($title) > 80) {
-          $title = substr($comment['title'], 0, 77) . '...';
-        }
+        $title = Unicode::truncate(trim(strip_tags($commentBody)), 80, FALSE, TRUE);
       }
     }
 

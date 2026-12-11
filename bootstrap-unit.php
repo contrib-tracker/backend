@@ -16,4 +16,5 @@ $class_loader->addPsr4('Drupal\Tests\ct_manager\\', "$root/modules/custom/ct_man
 
 // Core modules whose entity classes the unit tests mock.
 $class_loader->addPsr4('Drupal\node\\', "$root/core/modules/node/src");
+$class_loader->addPsr4('Drupal\taxonomy\\', "$root/core/modules/taxonomy/src");
 $class_loader->addPsr4('Drupal\user\\', "$root/core/modules/user/src");
