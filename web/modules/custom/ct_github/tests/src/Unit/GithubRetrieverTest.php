@@ -42,14 +42,16 @@ class GithubRetrieverTest extends TestCase {
 
   /**
    * Builds a commit node as it appears inside a pull request.
+   *
+   * The overrides replace individual fields of the commit.
    */
-  private function commit(string $sha, ?string $authorLogin, bool $authoredByCommitter = TRUE): array {
+  private function commit(string $sha, ?string $authorLogin, array $overrides = []): array {
     return [
-      'commit' => [
+      'commit' => $overrides + [
         'repository' => ['name' => 'drupal', 'url' => 'https://github.com/drupal/drupal'],
         'url' => "https://github.com/drupal/drupal/commit/$sha",
         'committedDate' => '2024-05-01T10:00:00Z',
-        'authoredByCommitter' => $authoredByCommitter,
+        'authoredByCommitter' => TRUE,
         'author' => ['user' => $authorLogin === NULL ? NULL : ['login' => $authorLogin]],
         'message' => "Subject of $sha\n\nBody.",
       ],
@@ -144,8 +146,8 @@ class GithubRetrieverTest extends TestCase {
       $this->pullRequest([
         $this->commit('mine', 'OctoCat'),
         $this->commit('theirs', 'someone-else'),
-        $this->commit('unlinked-own', NULL, TRUE),
-        $this->commit('unlinked-applied', NULL, FALSE),
+        $this->commit('unlinked-own', NULL),
+        $this->commit('unlinked-applied', NULL, ['authoredByCommitter' => FALSE]),
       ]),
     ]))->getCodeContributions();
 
