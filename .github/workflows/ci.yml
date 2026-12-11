@@ -231,7 +231,8 @@ jobs:
   # The image Coolify runs. Built on every run so pull requests, Dependabot's
   # included, check the Dockerfile; pushed only from main.
   build_image:
-    runs-on: ubuntu-latest
+    # The image runs only on the Coolify server, which is arm64.
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
