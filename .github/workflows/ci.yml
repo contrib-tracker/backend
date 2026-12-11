@@ -318,25 +318,3 @@ jobs:
           fi
           # State-changing Coolify endpoints accept only POST since 4.2.0.
           curl -fsS -X POST -H "Authorization: Bearer $COOLIFY_API_TOKEN" "$COOLIFY_WEBHOOK_URL"
-
-  deploy:
-    environment:
-      name: ${{ github.ref_name == 'main' && 'production' || 'feature' }}
-    needs:
-      - drupal_codequality
-      - drupal_test
-    runs-on: ubuntu-latest
-    # Dependabot PR's can't access secrets, so we can't deploy.
-    if: github.actor != 'dependabot[bot]'
-    steps:
-      - name: Check out repository code
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - name: Deploy to platform.sh
-        uses: axelerant/platformsh-action@v2
-        with:
-          action: 'deploy'
-          project-id: "brbqplxd7ycq6"
-          cli-token: ${{ secrets.PLATFORMSH_CLI_TOKEN }}
-          force-push: true
