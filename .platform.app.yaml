@@ -45,7 +45,6 @@ relationships:
 runtime:
   extensions:
     - apcu
-    - newrelic
     - redis
     - sodium
 
