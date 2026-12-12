@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "90e1a8099b9883d24a30c3594e080453",
+    "content-hash": "27b17b9be9289de67978f1345048aaee",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -2874,86 +2874,6 @@
                 "source": "https://git.drupalcode.org/project/inline_entity_form"
             },
             "published-time": "2026-11-18T10:51:20+00:00"
-        },
-        {
-            "name": "drupal/new_relic_rpm",
-            "version": "2.3.0",
-            "source": {
-                "type": "git",
-                "url": "https://git.drupalcode.org/project/new_relic_rpm.git",
-                "reference": "2.3.0"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://ftp.drupal.org/files/projects/new_relic_rpm-2.3.0.zip",
-                "reference": "2.3.0",
-                "shasum": "ab30953b614003a46a89fbb2b0ca6816e75acd0d"
-            },
-            "require": {
-                "drupal/core": "^10.1 || ^11",
-                "php": ">=8.0"
-            },
-            "type": "drupal-module",
-            "extra": {
-                "drupal": {
-                    "version": "2.3.0",
-                    "datestamp": "1787068364",
-                    "security-coverage": {
-                        "status": "covered",
-                        "message": "Covered by Drupal's security advisory policy"
-                    }
-                },
-                "drush": {
-                    "services": {
-                        "drush.services.yml": "^9 || ^10"
-                    }
-                }
-            },
-            "notification-url": "https://packages.drupal.org/8/downloads",
-            "license": [
-                "GPL-2.0-or-later"
-            ],
-            "authors": [
-                {
-                    "name": "berdir",
-                    "homepage": "https://www.drupal.org/user/214652"
-                },
-                {
-                    "name": "Chris Charlton",
-                    "homepage": "https://www.drupal.org/user/17089"
-                },
-                {
-                    "name": "hosef",
-                    "homepage": "https://www.drupal.org/user/1203298"
-                },
-                {
-                    "name": "jonathan webb",
-                    "homepage": "https://www.drupal.org/user/61512"
-                },
-                {
-                    "name": "neclimdul",
-                    "homepage": "https://www.drupal.org/user/48673"
-                },
-                {
-                    "name": "nterbogt",
-                    "homepage": "https://www.drupal.org/user/102218"
-                },
-                {
-                    "name": "soyarma",
-                    "homepage": "https://www.drupal.org/user/286273"
-                },
-                {
-                    "name": "steven jones",
-                    "homepage": "https://www.drupal.org/user/99644"
-                }
-            ],
-            "description": "Provides additional newrelic integration with Drupal.",
-            "homepage": "https://drupal.org/project/new_relic_rpm",
-            "support": {
-                "source": "https://git.drupalcode.org/project/new_relic_rpm",
-                "issues": "https://drupal.org/project/issues/new_relic_rpm"
-            },
-            "published-time": "2026-08-18T15:51:44+00:00"
         },
         {
             "name": "drupal/nouislider_js",
