@@ -25,7 +25,7 @@ Restore the database and files from the S3 repository with [resticprofile](https
 resticprofile ddev.restore latest
 ```
 
-The entire production site is available in the same bucket through the `production` group (`resticprofile production.restore latest`). It holds unsanitized user data, so use it only when you need it.
+The entire production site is backed up by Coolify, not by resticprofile. It holds unsanitized user data, so restore it only when you need it; see [Restoring a backup](hosting.md#restoring-a-backup).
 
 Make sure code changes are updated.
 

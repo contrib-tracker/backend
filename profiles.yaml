@@ -8,11 +8,6 @@ groups:
     - ddev-db
     - ddev-files
 
-  # The entire production site.
-  production:
-    - production-db
-    - production-files
-
 default:
   repository: "s3:s3.us-east-2.amazonaws.com/project-assets-contribtracker/{{ .Profile.Name }}"
   insecure-no-password: true
@@ -73,45 +68,6 @@ ddev-files:
       - css
       - js
       - php
-
-  restore:
-    delete: true
-    target: "{{ .ConfigDir }}/web/sites/default/files"
-
-# Production.
-#
-# These repositories hold the entire production site. The data is pulled from
-# the Upsun production environment with the Platform CLI inside DDEV
-# (PLATFORMSH_CLI_TOKEN must be set in DDEV in CI).
-# TODO: Pull from Coolify instead once hosting moves there.
-production-db:
-  inherit: default
-  backup:
-    run-before:
-      - mkdir -p tmp/restic
-      - ddev exec platform db:dump -p brbqplxd7ycq6 -e main --gzip --yes --file=tmp/restic/db-{{ .Profile.Name }}.sql.gz
-    run-after:
-      - rm tmp/restic/db-{{ .Profile.Name }}.sql.gz
-    source-base: "{{ .ConfigDir }}"
-    source:
-      - "tmp/restic/db-{{ .Profile.Name }}.sql.gz"
-
-  restore:
-    target: "{{ .ConfigDir }}"
-    run-after:
-      - ddev import-db --file=tmp/restic/db-{{ .Profile.Name }}.sql.gz
-      - rm tmp/restic/db-{{ .Profile.Name }}.sql.gz
-
-production-files:
-  inherit: default
-  backup:
-    run-before:
-      - mkdir -p tmp/restic/files
-      - ddev exec platform mount:download -p brbqplxd7ycq6 -e main --mount web/sites/default/files --target tmp/restic/files --yes
-    run-after:
-      - rm -rf tmp/restic/files
-    source-base: "{{ .ConfigDir }}/tmp/restic/files"
-    source: "."
 
   restore:
     delete: true

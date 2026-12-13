@@ -48,10 +48,10 @@ Once DDEV has been setup successfully, it will display the links in the terminal
 ddev composer install
 ```
 
-You can pull the database from platform.sh directly. Make sure that the [PLATFORMSH_CLI_TOKEN is set](https://ddev.readthedocs.io/en/latest/users/providers/platform/).
+Restore the limited, sanitized database and files. See [docs/local_setup.md](docs/local_setup.md) for the tools and access this needs.
 
 ```bash
-ddev pull platform
+resticprofile ddev.restore latest
 ```
 
 Make sure code changes are updated.
