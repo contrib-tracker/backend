@@ -31,8 +31,21 @@ Do these once, in Coolify, on the server that will run the site.
    - `db-dumps`: database dumps. A scheduled task running `site-db-backup` in the `web` container writes a gzipped `drush sql:dump` there and keeps the newest three. Schedule it an hour before the volume backup, with explicit cron times on both, so that the newest dump is always in the copy that goes to S3.
 
    Do not back up `mariadb-data` in its place: a copy of a running server's data directory may not restore. `drupal-private` holds only caches.
-8. **Restoring.** Download the `db-dumps` and `drupal-files` archives from the S3 bucket and unpack them. Load the newest dump with `gzip -dc db-<time>.sql.gz | drush sql:cli` in the `web` container (or `ddev import-db --file=db-<time>.sql.gz` locally), copy the files into `web/sites/default/files`, then run `site-deploy` (`ddev drush deploy` locally).
-9. **Deploy secrets.** On the GitHub `production` environment, set `COOLIFY_WEBHOOK_URL` (the resource's Webhooks tab) and `COOLIFY_API_TOKEN` (Keys & Tokens, with the `deploy` permission). The `deploy_coolify` job fails until both are set.
+8. **Deploy secrets.** On the GitHub `production` environment, set `COOLIFY_WEBHOOK_URL` (the resource's Webhooks tab) and `COOLIFY_API_TOKEN` (Keys & Tokens, with the `deploy` permission). The `deploy_coolify` job fails until both are set.
+
+## Restoring a backup
+
+Coolify stores each volume backup in the S3 bucket as `volume-<resource id>-<volume>-<timestamp>.tar.gz`, one folder per backup job. The `db-dumps` archive holds the newest three `db-<time>.sql.gz` dumps at its top level; the `drupal-files` archive holds the contents of `web/sites/default/files`. The steps below were last run against production's backups on 2026-12-13.
+
+1. Download the newest `db-dumps` and `drupal-files` archives from the bucket and unpack each into its own empty directory.
+2. Load the newest dump.
+   - Into DDEV: `ddev import-db --file=<dir>/db-<time>.sql.gz`.
+   - Into a Coolify stack: copy the dump into the `web` container and run `gzip -dc db-<time>.sql.gz | drush sql:cli`.
+3. Copy the unpacked files into `web/sites/default/files` (the `drupal-files` volume on Coolify), replacing what is there.
+4. Run `ddev drush deploy` locally, or `site-deploy` in the `web` container. It applies any updates that are newer than the backup.
+5. Check that the front page and `/user/login` answer, and that `drush config:status` shows no differences.
+
+A restored copy holds real user data. Delete it when you are done, and go back to the limited set with `resticprofile ddev.restore latest`.
 
 ## Rolling back
 
