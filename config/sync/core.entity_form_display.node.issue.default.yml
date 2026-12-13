@@ -9,7 +9,7 @@ dependencies:
   module:
     - link
     - path
-    - text
+    - text_with_summary
 id: node.issue.default
 targetEntityType: node
 bundle: issue

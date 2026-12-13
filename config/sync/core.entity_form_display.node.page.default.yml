@@ -7,7 +7,7 @@ dependencies:
     - node.type.page
   module:
     - path
-    - text
+    - text_with_summary
 _core:
   default_config_hash: KSvzyFhdLuxniTsunUnUfpfMmod2l57GibtVjL8ymHM
 id: node.page.default

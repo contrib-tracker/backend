@@ -52,4 +52,5 @@ content:
     weight: 3
     region: content
 hidden:
+  created: true
   langcode: true
