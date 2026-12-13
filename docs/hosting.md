@@ -26,8 +26,13 @@ Do these once, in Coolify, on the server that will run the site.
 4. **Domain.** Give the `web` service its domain, on port 80. Without a domain Coolify writes no proxy labels and the site answers `503 no available server`.
 5. **Post-deployment command.** None. The image's entrypoint runs `drush deploy` on every container start, before the web server, so a container whose update fails never becomes healthy and Coolify keeps the previous one. On an empty database it does nothing; import a database, then run `site-deploy` in the `web` container. Set `AUTO_DEPLOY=false` to start a container without updating the site.
 6. **Cron.** A scheduled task running `drush core:cron` in the `web` container every 20 minutes (`*/20 * * * *`). This drives contribution tracking: without it new contributions silently stop arriving. Add it only to the production resource, so that other copies do not query drupal.org and GitHub.
-7. **Backups.** Scheduled backups of the `drupal-files`, `drupal-private` and `mariadb-data` volumes to S3, with retention. `drupal-files` holds the only data that cannot be regenerated besides the database.
-8. **Deploy secrets.** On the GitHub `production` environment, set `COOLIFY_WEBHOOK_URL` (the resource's Webhooks tab) and `COOLIFY_API_TOKEN` (Keys & Tokens, with the `deploy` permission). The `deploy_coolify` job fails until both are set.
+7. **Backups.** Two volume backups to S3, with retention, and one scheduled task that feeds the second:
+   - `drupal-files`: the uploaded files.
+   - `db-dumps`: database dumps. A scheduled task running `site-db-backup` in the `web` container writes a gzipped `drush sql:dump` there and keeps the newest three. Schedule it an hour before the volume backup, with explicit cron times on both, so that the newest dump is always in the copy that goes to S3.
+
+   Do not back up `mariadb-data` in its place: a copy of a running server's data directory may not restore. `drupal-private` holds only caches.
+8. **Restoring.** Download the `db-dumps` and `drupal-files` archives from the S3 bucket and unpack them. Load the newest dump with `gzip -dc db-<time>.sql.gz | drush sql:cli` in the `web` container (or `ddev import-db --file=db-<time>.sql.gz` locally), copy the files into `web/sites/default/files`, then run `site-deploy` (`ddev drush deploy` locally).
+9. **Deploy secrets.** On the GitHub `production` environment, set `COOLIFY_WEBHOOK_URL` (the resource's Webhooks tab) and `COOLIFY_API_TOKEN` (Keys & Tokens, with the `deploy` permission). The `deploy_coolify` job fails until both are set.
 
 ## Rolling back
 
