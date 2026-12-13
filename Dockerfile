@@ -20,10 +20,11 @@ COPY docker/Caddyfile /etc/frankenphp/Caddyfile
 COPY docker/healthcheck.sh /usr/local/bin/healthcheck
 COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/site-entrypoint
 COPY --chmod=0755 docker/deploy.sh /usr/local/bin/site-deploy
+COPY --chmod=0755 docker/backup-db.sh /usr/local/bin/site-db-backup
 
 # Created here so that new named volumes inherit www-data ownership.
-RUN mkdir -p web/sites/default/files private \
-    && chown www-data:www-data web/sites/default/files private \
+RUN mkdir -p web/sites/default/files private backups \
+    && chown www-data:www-data web/sites/default/files private backups \
     && chown -R www-data:www-data /config/caddy /data/caddy
 
 # The commit the image was built from, for Sentry and the deployment identifier.
