@@ -469,6 +469,7 @@ display:
               secondary_open: false
               preserve_url_params: false
               preserve_url_params_list: ''
+              custom_css_class: ''
             filter:
               type:
                 plugin_id: default
@@ -815,6 +816,8 @@ display:
             min_placeholder: ''
             max_placeholder: ''
             placeholder: ''
+            min_label: Min
+            max_label: Max
           is_grouped: false
           group_info:
             label: ''

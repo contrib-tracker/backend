@@ -30,6 +30,7 @@ content:
     weight: 0
     region: content
 hidden:
+  created: true
   field_do_username: true
   field_github_username: true
   langcode: true

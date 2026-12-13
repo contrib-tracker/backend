@@ -8,7 +8,7 @@ dependencies:
     - field.field.node.issue.field_issue_link
     - node.type.issue
   module:
-    - text
+    - text_with_summary
     - user
 id: node.issue.teaser
 targetEntityType: node

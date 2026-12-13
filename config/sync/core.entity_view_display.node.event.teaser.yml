@@ -15,7 +15,7 @@ dependencies:
     - node.type.event
   module:
     - datetime_range
-    - text
+    - text_with_summary
     - user
 id: node.event.teaser
 targetEntityType: node
@@ -54,8 +54,8 @@ content:
     settings:
       timezone_override: ''
       format_type: medium
-      separator: '-'
       from_to: both
+      separator: '-'
     third_party_settings: {  }
     weight: 3
     region: content

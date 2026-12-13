@@ -456,6 +456,7 @@ display:
               secondary_label: 'Advanced options'
               preserve_url_params: false
               preserve_url_params_list: ''
+              custom_css_class: ''
             field_contribution_date_value:
               bef_format: bef_datepicker
               more_options:
@@ -585,6 +586,8 @@ display:
             min_placeholder: ''
             max_placeholder: ''
             placeholder: ''
+            min_label: Min
+            max_label: Max
           is_grouped: false
           group_info:
             label: ''
@@ -629,6 +632,8 @@ display:
             min_placeholder: ''
             max_placeholder: ''
             placeholder: ''
+            min_label: Min
+            max_label: Max
           is_grouped: false
           group_info:
             label: ''

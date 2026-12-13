@@ -9,7 +9,7 @@ dependencies:
     - node.type.issue
   module:
     - link
-    - text
+    - text_with_summary
 id: node.issue.inline_issue_create
 targetEntityType: node
 bundle: issue
