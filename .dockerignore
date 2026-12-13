@@ -12,6 +12,7 @@ web/sites/*/files
 web/sites/default/settings.local.php
 web/sites/default/settings.ddev*.php
 private
+backups
 tmp
 .drush
 drush-backups

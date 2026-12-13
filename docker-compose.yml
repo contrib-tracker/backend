@@ -2,8 +2,9 @@
 # re-serialises this file, so nothing here is visible on the server.
 #
 # Configured in Coolify rather than here: the web domain (port 80), the */20
-# cron scheduled task (drush core:cron, in web) and the volume and database
-# backups. The image's entrypoint runs drush deploy on every start.
+# cron scheduled task (drush core:cron, in web), the daily database dump
+# (site-db-backup, in web) and the volume backups to S3. The image's
+# entrypoint runs drush deploy on every start.
 
 services:
   web:
@@ -36,6 +37,7 @@ services:
     volumes:
       - drupal-files:/app/web/sites/default/files
       - drupal-private:/app/private
+      - db-dumps:/app/backups
     depends_on:
       mariadb:
         condition: service_healthy
@@ -73,4 +75,5 @@ services:
 volumes:
   drupal-files:
   drupal-private:
+  db-dumps:
   mariadb-data:
