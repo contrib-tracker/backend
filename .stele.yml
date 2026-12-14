@@ -1,0 +1,5 @@
+# Stele publishes this repository's documentation as an internal site.
+# Only docs/ is published; the rest of the repository is application code.
+roots:
+  - docs/
+landing: docs/index.md

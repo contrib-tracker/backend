@@ -1,6 +1,11 @@
+---
+description: How production runs on Coolify, how it is backed up and how to restore it.
+weight: 40
+---
+
 # Hosting on Coolify
 
-Production runs on a self-hosted [Coolify](https://coolify.io/) 4.5; `contrib.axelerant.com` moved there from Upsun (Platform.sh) on 2026-12-11. CI no longer deploys to Upsun, and the Upsun project stays up for a few days as a fallback before it and its configuration are removed.
+Production runs on a self-hosted [Coolify](https://coolify.io/) 4.7; `contrib.axelerant.com` moved there from Upsun (Platform.sh) on 2026-12-11. CI no longer deploys to Upsun, and the Upsun project stays up for a few days as a fallback before it and its configuration are removed.
 
 ## How it fits together
 

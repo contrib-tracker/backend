@@ -1,3 +1,8 @@
+---
+description: Get a working copy of the site running in DDEV with a sanitized set of data.
+weight: 10
+---
+
 # Local environment setup
 
 Once you have all the tools installed, proceed to run the following to clone the repository.
@@ -57,6 +62,6 @@ ddev exec -d /var/www/html/web/themes/custom/ct npm run lint
 ddev exec -d /var/www/html/web/themes/custom/ct npm test
 ```
 
-See the theme's [README](../web/themes/custom/ct/README.md).
+See the theme's [README](https://github.com/contrib-tracker/backend/blob/main/web/themes/custom/ct/README.md).
 
 You can access the site at: [https://contribtracker.ddev.site/](https://contribtracker.ddev.site/).

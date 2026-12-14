@@ -1,3 +1,8 @@
+---
+description: What each custom module and the ct theme do, and how they fit together.
+weight: 20
+---
+
 # Custom Modules and Themes
 
 ## Custom Modules
@@ -12,7 +17,7 @@ The custom modules used for this project are:
 
 - To add a new contribution source, we can create a plugin with the ContributionSource annotation, implementing the `ContributionSourceInterface` and its methods as needed. The main components of this module include `ct_manager.module`, which executes actions during cron runs, creating instances of plugins and queuing users for processing; `ContributionSourceInterface`, which defines the functions for the plugins; and `ProcessUsers`, which handles the tracking and storage of contributions and sends Slack notifications.
 
-- To send Slack notifications, it uses its own `SlackNotifier` service (`ct_manager.slack_notifier`), which posts to a Slack incoming webhook. The webhook URL is read from the `slack.settings` configuration (`slack_webhook_url`); on Upsun it is set with a `drupalconfig:slack.settings:slack_webhook_url` variable.
+- To send Slack notifications, it uses its own `SlackNotifier` service (`ct_manager.slack_notifier`), which posts to a Slack incoming webhook. The webhook URL is read from the `slack.settings` configuration (`slack_webhook_url`); in production it comes from the `SLACK_WEBHOOK_URL` environment variable.
 
 ### [Drupal Contribution Tracker](https://github.com/contrib-tracker/backend/tree/main/web/modules/custom/ct_drupal)
 
@@ -70,6 +75,6 @@ Overall, the Contribution Tracker User module appears to manage user login activ
 
 - Various Drupal Core views are customized by Twig.
 
-- The ContribTracker custom Drupal theme employs several front-end technologies to ensure a robust and maintainable user interface. It utilizes SCSS for modular and advanced CSS styling, JavaScript, and TypeScript for dynamic and type-safe scripting, respectively. Gulp is used as a task runner to automate build processes, while Prettier and ESLint are used for code formatting and linting JavaScript code. Stylelint ensures consistent styling for CSS/Sass. These technologies together create an efficient and cohesive front-end development environment.
+- There is no build step: the browser loads the CSS and JavaScript as written. Its dependencies are in the theme's `package.json`. Vite+ (`vp`) checks, formats and tests the scripts, and Stylelint checks the CSS. Run them with `ddev exec -d /var/www/html/web/themes/custom/ct npm run lint`.
 
-[Gin](https://www.drupal.org/project/gin/releases/8.x-3.0-rc8) is a contributed theme used as an administration theme.
+[Gin](https://www.drupal.org/project/gin) is a contributed theme used as an administration theme.
