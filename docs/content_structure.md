@@ -1,3 +1,8 @@
+---
+description: The content types, their fields and the taxonomy vocabularies.
+weight: 30
+---
+
 # Content Structure
 
 ## Content Types

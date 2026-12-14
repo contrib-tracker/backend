@@ -1,0 +1,11 @@
+theme: guide
+
+# Pages still written for the Platform.sh and Cypress era. They stay out of
+# the site until they are rewritten for the current setup.
+exclude:
+  - ci_cd.md
+  - func_testing.md
+  - how_to_work.md
+  - monitoring.md
+  - testing.md
+  - tools.md
