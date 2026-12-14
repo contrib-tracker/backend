@@ -1,35 +1,47 @@
 {
-  "version": 1,
   "skills": {
     "ddev": {
-      "source": "hussainweb/skills",
-      "sourceType": "github",
+      "commit": "13d765f33a8075520283f61ebd0df7679c7ca693",
+      "computedHash": "ba0da3deb0e84bc1b4d24b64b0ed93f1861e723c292903e742fb7f2c9aa82614",
       "skillPath": "skills/tooling/ddev/SKILL.md",
-      "computedHash": "d9ed51736b763068ad93da491d42fbc69411fe7eaaad19d7013a0452de2f756b"
+      "source": "hussainweb/skills",
+      "sourceType": "github"
     },
     "drupal-new-module": {
-      "source": "hussainweb/skills",
-      "sourceType": "github",
+      "commit": "13d765f33a8075520283f61ebd0df7679c7ca693",
+      "computedHash": "53d6c5389477948b3fe2f7806d79d62b142a446ec58435974ff8c9f33682a65c",
       "skillPath": "skills/drupal/drupal-new-module/SKILL.md",
-      "computedHash": "1c0950513c4d4d8175e8417f952d6223c10f89b105d1b3a642a65ad63c96be0d"
+      "source": "hussainweb/skills",
+      "sourceType": "github"
     },
     "drupal-review": {
-      "source": "hussainweb/skills",
-      "sourceType": "github",
+      "commit": "13d765f33a8075520283f61ebd0df7679c7ca693",
+      "computedHash": "85163e991cd24d46275d016bf413668c328ae1016b149c581e3af837e6de91d3",
       "skillPath": "skills/drupal/drupal-review/SKILL.md",
-      "computedHash": "d0bea2cec649503ea518d9f73f2cd2652548c9f50f75163159efbb44a73f24d0"
+      "source": "hussainweb/skills",
+      "sourceType": "github"
     },
     "drupal-theme-review": {
-      "source": "hussainweb/skills",
-      "sourceType": "github",
+      "commit": "13d765f33a8075520283f61ebd0df7679c7ca693",
+      "computedHash": "599b0078ef3b07a146acba4baa2c0351a633f2c0fb68583a4aa884a3034339f6",
       "skillPath": "skills/drupal/drupal-theme-review/SKILL.md",
-      "computedHash": "b1d8b36094d27220a72e8ecb023fd24858c947b9a99f1f24f0439f76a9000305"
+      "source": "hussainweb/skills",
+      "sourceType": "github"
     },
     "drupal-upgrade": {
-      "source": "hussainweb/skills",
-      "sourceType": "github",
+      "commit": "13d765f33a8075520283f61ebd0df7679c7ca693",
+      "computedHash": "04bcec30961c1492688e93b98f25caaf72b15732516156c507de42efea3e3224",
       "skillPath": "skills/drupal/drupal-upgrade/SKILL.md",
-      "computedHash": "894e4321da171cb6b3e81c3978e0f37dce1cfd4d45bd1ad13a742b8e9a671b71"
+      "source": "hussainweb/skills",
+      "sourceType": "github"
+    },
+    "stele-resources": {
+      "computedHash": "4622a01f9ea63f8cb000671346c170559d5e2b8c5195f3946ffc615b2581bbb1",
+      "source": "stele.axelerant.tech",
+      "sourceType": "well-known",
+      "sourceUrl": "https://stele.axelerant.tech/skills",
+      "wellKnownDigest": "sha256:1b6349cff30093173eaade74e88f99135366cb086e88d3d21c27798257c945d2"
     }
-  }
+  },
+  "version": 2
 }
