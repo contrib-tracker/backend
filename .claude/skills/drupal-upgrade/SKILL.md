@@ -1,7 +1,7 @@
 ---
 name: drupal-upgrade
 description: Guide a Drupal major version upgrade from start to finish, including Drupal 11 to Drupal 12. Use this skill whenever someone needs to upgrade Drupal from one major version to the next, assess upgrade readiness, fix deprecations, or plan an upgrade timeline. Triggers on "upgrade drupal", "major version upgrade", "drupal 11 to 12", "drupal 10 to 11", "drupal 12 readiness", "deprecation scan", "upgrade readiness", "is my site ready for drupal X?", "plan the upgrade", or "fix deprecations".
-allowed-tools: Read, Grep, Glob, Bash
+allowed-tools: Read, Grep, Glob, Bash, Agent
 argument-hint: [current-version target-version]
 ---
 
@@ -38,6 +38,7 @@ Help them fix issues:
 4. For hooks: read `references/14-oop-hooks.md`; `.module` files are deprecated, `hook_module_implements_alter()` and `hook_hook_info()` are gone in 12, hooks in `.inc` files are silently ignored
 5. For tests: PHPUnit 12 ignores annotations; every Kernel/Functional test needs `#[RunTestsInSeparateProcesses]`
 6. For theme issues: read `references/11-theming.md` for Starterkit, OOP theme hooks and the Olivero/Claro removal
+7. **Parallelizing post-Rector custom fixes:** once Rector finishes its mechanical pass on the bridge version (11.5), remaining manual conversions across disjoint custom modules (`modules/custom/*`) and themes (`themes/custom/*`) can be split across parallel isolated workers (isolated subagent worktrees, or a `/swarm` board only when the user has invoked `/swarm` themselves; keep `composer.json` with one owner) with an independent read-only verifier running PHPStan, `upgrade_status` and PHPUnit before merging.
 
 ### If they're ready to run the Composer upgrade
 
@@ -56,7 +57,7 @@ Walk through Phase 3 (Upgrade) step by step:
 
 ## Key principles
 
-**Do the work on the current major.** Fixing deprecations while the old APIs still function is safe. Fixing them after the upgrade (when the old APIs are removed) means debugging blind. For 11 → 12 that means: get to 11.5, convert hooks, tests and plugin managers there, then flip.
+**Do the work on the current major — as gated milestones.** Fixing deprecations while the old APIs still function is safe; fixing them after the upgrade (when the old APIs are removed) means debugging blind. Treat an end-to-end upgrade as gated milestones (*1. Assess* → *2. Bridge update to 11.5 + Rector & custom OOP hook/plugin/test conversions* → *3. Require contrib copies of removed core extensions & upgrade contrib* → *4. Composer flip to 12* → *5. `drush updatedb` & audit*) and never advance past a failing gate. When the repo tracks work in `.beads/`, offer to file those milestones as a dependency-linked epic for `beads-orchestrate`.
 
 **Upgrade Status is the source of truth for *this* site.** `16-drupal-12-changes.md` tells you what core changed; the `upgrade_status` module tells you which of those changes apply to this codebase and which contrib modules lack a compatible release. Don't guess at a site's blockers from the generic list; run the scan.
 

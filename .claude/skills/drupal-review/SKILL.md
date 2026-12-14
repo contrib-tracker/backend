@@ -1,7 +1,7 @@
 ---
 name: drupal-review
 description: Review Drupal code against team standards for Drupal 12 (and 11.5), PHP 8.5, and modern best practices - OOP hooks, attributes, Drupal 12 deprecations and removals. Use this skill whenever someone asks to review a Drupal module, check a PR, audit Drupal architecture, check Drupal 12 readiness, or validate that code follows standards.
-allowed-tools: Read, Grep, Glob
+allowed-tools: Read, Grep, Glob, Agent
 argument-hint: "<file-or-directory-path ...>"
 ---
 
@@ -43,6 +43,8 @@ Scan the code quickly to identify which categories apply before loading referenc
 
 Always read `15-modern-php.md` when reviewing any PHP code — PHP 8.5 patterns apply everywhere.
 Always read `10-security.md` when there is user input, file handling, or permission checks.
+
+**Whole-module or multi-module audits (~10+ files across several subsystems):** rather than loading eight or more reference guides into one conversation, group the target files into 2–5 active lenses (for example: routing/access/security, entities/database/config, services/plugins/OOP hooks + modern PHP, theming/caching, PHPUnit 12 tests) and fan them out in parallel to fast read-only reviewers — via `run_workflow` (`parallel()` on `flash` returning structured findings) when available, or parallel small/mid-tier read-only subagents (`Agent` / `task`) otherwise — each reading only its lens's reference files, then deduplicate and format in Step 3.
 
 ## Step 3: Produce the review
 

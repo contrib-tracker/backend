@@ -1,7 +1,7 @@
 ---
 name: drupal-theme-review
 description: Review Drupal theme code - Twig templates, libraries, OOP theme hooks and preprocess, JavaScript behaviors, Single Directory Components (SDC), accessibility, and responsive images - against Drupal 12 (and 11.5) best practices. Use this skill whenever someone asks to review a Drupal theme, check a .theme file or a theme's src/Hook classes, audit Twig templates, look at a libraries.yml, or validate SDC components.
-allowed-tools: Read, Grep, Glob
+allowed-tools: Read, Grep, Glob, Agent
 argument-hint: "<theme-file-or-directory ...>"
 ---
 
@@ -34,7 +34,7 @@ Scan quickly: identify file types present to decide which reference files to loa
 
 ## Step 2: Load relevant references, then review
 
-Read only the references you need. Then produce the review using the structure below.
+Read only the references you need. For a full-theme audit (~10+ files spanning Twig templates, `src/Hook/`, `*.libraries.yml`, JS behaviors and SDC components), group the files into 2–4 surface lenses (Twig + accessibility + responsive images, OOP hooks + theme config, libraries + JS behaviors, SDC components) and fan them out in parallel to fast read-only reviewers — via `run_workflow` (`parallel()` on `flash` returning structured findings) when available, or parallel read-only subagents (`Agent` / `task`) otherwise — each loading only its lens's references. Then deduplicate and produce the review using the structure below.
 
 ## Step 3: Output format
 
