@@ -48,7 +48,7 @@
         "drupal/gin": "^5.0",
         "drupal/google_tag": "^2.0",
         "drupal/inline_entity_form": "^3.0",
-        "drupal/raven": "^7.7",
+        "drupal/raven": "^8.0",
         "drupal/redis": "^1.4.0",
         "drupal/slack": "^1.2.0",
         "drupal/social_auth": "^4.0",
